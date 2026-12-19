@@ -1,0 +1,12 @@
+# Dossiers de compilation
+build/
+cmake-build-*/
+
+# Fichiers objets et exécutables
+*.o
+*.obj
+*.exe
+
+# Fichiers temporaires
+*.tmp
+*.log
