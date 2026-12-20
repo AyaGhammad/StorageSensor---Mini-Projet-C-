@@ -1,33 +1,24 @@
 #include <iostream>
 #include "Sensor.h"
-#include "MapStorage.h"
-#include <memory>
+#include "StorageManager.h"
 
-int main()
+void testStorage(StorageType type, const std::string& name)
 {
-    /*
-    MapStorage storage;
+    std::cout << "\n===== TEST " << name << " =====\n";
 
-    // 1. Creation de deux capteurs
+    // Création du Manager avec la stratégie choisie
+    StorageManager manager(type);
+
+    // Création d'un capteur
     Sensor s1(1, "Temperature", "Laboratoire",
               "Thermique", 24.5, true);
 
-    Sensor s2(2, "Humidite", "Salle A",
-              "Humidite", 60.0, true);
+    // Test d'ajout
+    bool added = manager.addSensor(s1);
+    std::cout << "Ajout : " << added << std::endl;
 
-    // 2. Tester l'ajout
-    std::cout << "Ajout du capteur 1 : "
-              << storage.add(s1) << std::endl;
-
-    std::cout << "Ajout du capteur 2 : "
-              << storage.add(s2) << std::endl;
-
-    // 3. Tester un doublon
-    std::cout << "Ajout du capteur 1 une deuxieme fois : "
-              << storage.add(s1) << std::endl;
-
-    // 4. Tester la recherche
-    Sensor* found = storage.find(1);
+    // Test de recherche
+    Sensor* found = manager.findSensor(1);
 
     if (found != nullptr)
     {
@@ -36,48 +27,24 @@ int main()
     }
     else
     {
-        std::cout << "Capteur introuvable !" << std::endl;
+        std::cout << "Capteur introuvable" << std::endl;
     }
 
-    // 5. Rechercher un capteur inexistant
-    Sensor* notFound = storage.find(99);
+    // Test de suppression
+    bool removed = manager.removeSensor(1);
+    std::cout << "Suppression : " << removed << std::endl;
 
-    if (notFound == nullptr)
-    {
-        std::cout << "Le capteur 99 n'existe pas." << std::endl;
-    }
+    // Vérification après suppression
+    found = manager.findSensor(1);
 
-    // 6. Tester la suppression
-    std::cout << "Suppression du capteur 1 : "
-              << storage.remove(1) << std::endl;
-
-    // 7. Verifier que le capteur a bien ete supprime
     std::cout << "Recherche apres suppression : "
-              << (storage.find(1) != nullptr) << std::endl;
+              << (found == nullptr) << std::endl;
+}
 
-              */
+int main()
+{
+    testStorage(StorageType::Map, "MAP");
+    testStorage(StorageType::Hash, "HASH");
 
-              
-   // Création d'un stockage à travers l'interface
-    std::unique_ptr<IStorage> storage =
-        std::make_unique<MapStorage>();
-
-    // Création d'un capteur
-    Sensor s1(1, "Temperature", "Laboratoire",
-              "Thermique", 24.5, true);
-
-    // Ajout du capteur
-    std::cout << "Ajout : "
-              << storage->add(s1) << std::endl;
-
-    // Recherche du capteur
-    Sensor* found = storage->find(1);
-
-    if (found != nullptr)
-    {
-        std::cout << "Capteur trouve : "
-                  << found->getName() << std::endl;
-    }
-   
     return 0;
 }

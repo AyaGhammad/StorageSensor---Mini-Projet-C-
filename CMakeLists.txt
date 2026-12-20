@@ -6,10 +6,13 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(sensor_storage 
+add_executable(sensor_storage
     src/main.cpp
     src/Sensor.cpp
     src/MapStorage.cpp
+    src/HashStorage.cpp
+    src/StorageFactory.cpp
+    src/StorageManager.cpp
 )
 
 target_include_directories(sensor_storage PRIVATE include)

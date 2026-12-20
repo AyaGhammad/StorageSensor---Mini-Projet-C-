@@ -1,0 +1,18 @@
+#ifndef HASHSTORAGE_H
+#define HASHSTORAGE_H
+
+#include "IStorage.h"
+#include <unordered_map>
+
+class HashStorage : public IStorage
+{
+private:
+    std::unordered_map<int, Sensor> sensors;
+
+public:
+    bool add(const Sensor& sensor) override;
+    Sensor* find(int id) override;
+    bool remove(int id) override;
+};
+
+#endif
