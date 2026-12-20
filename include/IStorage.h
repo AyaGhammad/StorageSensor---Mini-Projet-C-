@@ -1,0 +1,17 @@
+#ifndef ISTORAGE_H
+#define ISTORAGE_H
+
+#include "Sensor.h"
+
+class IStorage{
+public:
+
+    virtual bool add(const Sensor& sensor)=0;
+    virtual Sensor* find(int id)=0;
+    virtual bool remove(int id)=0;
+    virtual ~IStorage()=default;
+
+};
+
+
+#endif
