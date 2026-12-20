@@ -34,6 +34,8 @@ public:
     std::vector<Sensor> getByLocation(const std::string &location) const;
 
     Statistics getStatistics() const;
+
+    void clearStorage();
 };
 
 #endif

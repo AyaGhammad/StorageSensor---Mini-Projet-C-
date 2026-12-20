@@ -166,3 +166,8 @@ Statistics HashStorage::getStatistics() const
 
     return stats;
 }
+
+void HashStorage::clear()
+{
+    sensors.clear();
+}

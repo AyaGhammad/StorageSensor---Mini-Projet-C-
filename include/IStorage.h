@@ -24,6 +24,7 @@ public:
     
     virtual Statistics getStatistics() const = 0;
 
+    virtual void clear() = 0;
     virtual ~IStorage() = default;
 };
 

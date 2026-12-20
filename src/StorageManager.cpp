@@ -80,3 +80,8 @@ Statistics StorageManager::getStatistics() const
 {
     return storage->getStatistics();
 }
+
+void StorageManager::clearStorage()
+{
+    storage->clear();
+}

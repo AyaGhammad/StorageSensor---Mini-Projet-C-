@@ -31,6 +31,8 @@ public:
         const std::string &location) const override;
 
     Statistics getStatistics() const override;
+
+    void clear() override;
 };
 
 #endif

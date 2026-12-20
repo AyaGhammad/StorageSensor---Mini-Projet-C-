@@ -142,3 +142,8 @@ Statistics MapStorage::getStatistics() const
 
     return stats;
 }
+
+void MapStorage::clear()
+{
+    sensors.clear();
+}

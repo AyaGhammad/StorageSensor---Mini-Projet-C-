@@ -1,148 +1,95 @@
-
 #include <iostream>
 #include <cmath>
-#include <string>
+#include <stdexcept>
 
 #include "Sensor.h"
 #include "StorageManager.h"
+#include "StorageFactory.h"
 
-bool testStatistics(
-    StorageType type,
-    const std::string& name)
-{
+void verifier(bool condition, const std::string& message) {
+    if (!condition) {
+        throw std::runtime_error("ECHEC : " + message);
+    }
+
+    std::cout << "[OK] " << message << '\n';
+}
+
+void testerClear(StorageType type, const std::string& nomStrategie) {
     std::cout << "\n====================================\n";
-    std::cout << "TEST : " << name << '\n';
+    std::cout << "TEST F10 : " << nomStrategie << '\n';
     std::cout << "====================================\n";
 
     StorageManager manager(type);
 
-    int passed = 0;
-    const int total = 5;
+    // 1. Ajouter cinq capteurs
+    manager.addSensor(Sensor(1, "S1", "Salle A", "Temperature", 25.0, true));
+    manager.addSensor(Sensor(2, "S2", "Salle B", "Humidity", 60.0, false));
+    manager.addSensor(Sensor(3, "S3", "Salle A", "Temperature", 22.0, true));
+    manager.addSensor(Sensor(4, "S4", "Salle C", "Pressure", 1013.0, true));
+    manager.addSensor(Sensor(5, "S5", "Salle B", "Humidity", 20.0, false));
 
-    // T1 : statistiques d'un stockage vide
-    Statistics emptyStats = manager.getStatistics();
+    verifier(manager.getAll().size() == 5,
+             "Les cinq capteurs sont presents.");
 
-    bool emptyOK =
-        emptyStats.totalSensors == 0 &&
-        emptyStats.activeSensors == 0 &&
-        emptyStats.inactiveSensors == 0 &&
-        emptyStats.averageMeasurement == 0.0;
+    verifier(manager.getStatistics().totalSensors == 5,
+             "Le nombre total avant clear est egal a 5.");
 
-    std::cout << "T1 - Stockage vide : "
-              << (emptyOK ? "PASS" : "FAIL") << '\n';
+    // 2. Vider le stockage
+    manager.clearStorage();
 
-    if (emptyOK) ++passed;
+    // 3. Vérifier que tous les capteurs ont disparu
+    verifier(manager.getAll().empty(),
+             "Le stockage est vide apres clear.");
 
-    // Insertion des capteurs
-    manager.addSensor(Sensor(
-        1, "Capteur 1", "Salle 1",
-        "Temperature", 25.0, true));
+    verifier(manager.findSensor(1) == nullptr,
+             "L'ancien capteur 1 est introuvable.");
 
-    manager.addSensor(Sensor(
-        2, "Capteur 2", "Salle 2",
-        "Humidity", 60.0, true));
+    verifier(manager.getByType("Temperature").empty(),
+             "Aucun capteur Temperature ne reste.");
 
-    manager.addSensor(Sensor(
-        3, "Capteur 3", "Salle 2",
-        "Temperature", 22.0, false));
-
-    manager.addSensor(Sensor(
-        4, "Capteur 4", "Salle 1",
-        "Pressure", 1013.0, true));
-
-    manager.addSensor(Sensor(
-        5, "Capteur 5", "Salle 3",
-        "Temperature", 20.0, false));
-
+    // 4. Vérifier les statistiques
     Statistics stats = manager.getStatistics();
 
-    std::cout << "\n--- STATISTIQUES ---\n";
-    std::cout << "Total : "
-              << stats.totalSensors << '\n';
+    verifier(stats.totalSensors == 0,
+             "Le nombre total est revenu a zero.");
 
-    std::cout << "Actifs : "
-              << stats.activeSensors << '\n';
+    verifier(stats.activeSensors == 0,
+             "Le nombre de capteurs actifs est revenu a zero.");
 
-    std::cout << "Inactifs : "
-              << stats.inactiveSensors << '\n';
+    verifier(stats.inactiveSensors == 0,
+             "Le nombre de capteurs inactifs est revenu a zero.");
 
-    std::cout << "Moyenne : "
-              << stats.averageMeasurement << '\n';
+    verifier(std::abs(stats.averageMeasurement) < 0.0001,
+             "La moyenne est revenue a zero.");
 
-    // T2 : nombre total
-    bool totalOK = stats.totalSensors == 5;
+    // 5. Vérifier qu'on peut réutiliser le stockage
+    manager.addSensor(
+        Sensor(10, "Nouveau", "Salle D", "Temperature", 30.0, true)
+    );
 
-    std::cout << "\nT2 - Total : "
-              << (totalOK ? "PASS" : "FAIL") << '\n';
+    verifier(manager.getAll().size() == 1,
+             "On peut ajouter un nouveau capteur apres clear.");
 
-    if (totalOK) ++passed;
+    verifier(manager.findSensor(10) != nullptr,
+             "Le nouveau capteur est bien retrouve.");
 
-    // T3 : nombre de capteurs actifs
-    bool activeOK = stats.activeSensors == 3;
-
-    std::cout << "T3 - Actifs : "
-              << (activeOK ? "PASS" : "FAIL") << '\n';
-
-    if (activeOK) ++passed;
-
-    // T4 : nombre de capteurs inactifs
-    bool inactiveOK = stats.inactiveSensors == 2;
-
-    std::cout << "T4 - Inactifs : "
-              << (inactiveOK ? "PASS" : "FAIL") << '\n';
-
-    if (inactiveOK) ++passed;
-
-    // T5 : moyenne des mesures
-    bool averageOK =
-        std::abs(stats.averageMeasurement - 228.0) < 0.000001;
-
-    std::cout << "T5 - Moyenne : "
-              << (averageOK ? "PASS" : "FAIL") << '\n';
-
-    if (averageOK) ++passed;
-
-    // Vérification de cohérence
-    bool consistencyOK =
-        stats.totalSensors ==
-        stats.activeSensors + stats.inactiveSensors;
-
-    std::cout << "Coherence des compteurs : "
-              << (consistencyOK ? "PASS" : "FAIL")
-              << '\n';
-
-    std::cout << "\nBilan : "
-              << passed << "/" << total << '\n';
-
-    return passed == total && consistencyOK;
+    std::cout << "\nTous les tests F10 sont reussis pour "
+              << nomStrategie << " !\n";
 }
 
-int main()
-{
-    bool mapResult = testStatistics(
-        StorageType::Map,
-        "MAP STORAGE");
+int main() {
+    try {
+        testerClear(StorageType::Map, "MapStorage");
+        testerClear(StorageType::Hash, "HashStorage");
 
-    bool hashResult = testStatistics(
-        StorageType::Hash,
-        "HASH STORAGE");
-
-    std::cout << "\n====================================\n";
-    std::cout << "RESULTAT GLOBAL\n";
-    std::cout << "====================================\n";
-
-    std::cout << "MapStorage : "
-              << (mapResult ? "PASS" : "FAIL") << '\n';
-
-    std::cout << "HashStorage : "
-              << (hashResult ? "PASS" : "FAIL") << '\n';
-
-    if (mapResult && hashResult)
-    {
-        std::cout << "\nTOUS LES TESTS SONT REUSSIS !\n";
-        return 0;
+        std::cout << "\n====================================\n";
+        std::cout << "TOUS LES TESTS F10 SONT REUSSIS !\n";
+        std::cout << "====================================\n";
+    }
+    catch (const std::exception& e) {
+        std::cerr << "\n" << e.what() << '\n';
+        return 1;
     }
 
-    std::cout << "\nCERTAINS TESTS ONT ECHOUE.\n";
-    return 1;
+    return 0;
 }
