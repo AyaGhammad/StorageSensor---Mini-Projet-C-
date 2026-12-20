@@ -20,3 +20,14 @@ bool HashStorage::remove(int id)
 {
     return sensors.erase(id) > 0;
 }
+std::vector<Sensor> HashStorage::getAll() const
+{
+    std::vector<Sensor> result;
+
+    for (const auto& pair : sensors)
+    {
+        result.push_back(pair.second);
+    }
+
+    return result;
+}

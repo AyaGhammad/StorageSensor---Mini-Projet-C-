@@ -3,6 +3,7 @@
 
 #include "IStorage.h"
 #include <unordered_map>
+#include <vector>
 
 class HashStorage : public IStorage
 {
@@ -13,6 +14,7 @@ public:
     bool add(const Sensor& sensor) override;
     Sensor* find(int id) override;
     bool remove(int id) override;
+    std::vector<Sensor> getAll() const override;
 };
 
 #endif

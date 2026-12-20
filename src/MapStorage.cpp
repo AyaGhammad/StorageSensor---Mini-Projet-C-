@@ -16,3 +16,15 @@ Sensor* MapStorage::find(int id){
 bool MapStorage::remove(int id){
     return sensors.erase(id)>0;
 }
+
+std::vector<Sensor> MapStorage::getAll() const
+{
+    std::vector<Sensor> result;
+
+    for (const auto& pair : sensors)
+    {
+        result.push_back(pair.second);
+    }
+
+    return result;
+}

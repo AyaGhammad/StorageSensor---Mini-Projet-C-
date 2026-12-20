@@ -19,3 +19,31 @@ bool StorageManager::removeSensor(int id)
 {
     return storage->remove(id);
 }
+
+std::vector<Sensor> StorageManager::getAll() const
+{
+    return storage->getAll();
+}
+
+bool StorageManager::switchStorage(StorageType type)
+{
+    // 1. Récupérer tous les capteurs
+    std::vector<Sensor> sensors = storage->getAll();
+
+    // 2. Créer le nouveau stockage
+    auto newStorage = StorageFactory::create(type);
+
+    // 3. Copier tous les capteurs
+    for (const auto& sensor : sensors)
+    {
+        if (!newStorage->add(sensor))
+        {
+            return false;
+        }
+    }
+
+    // 4. Remplacer l'ancien stockage
+    storage = std::move(newStorage);
+
+    return true;
+}
