@@ -19,6 +19,23 @@ Sensor* HashStorage::find(int id)
     return &(it->second);
 }
 
+bool HashStorage::modify(int id, const Sensor& updatedSensor) {
+
+    if (updatedSensor.getId() != id) {
+        return false;
+    }
+
+    auto it = sensors.find(id);
+
+    if (it == sensors.end()) {
+        return false;
+    }
+
+    it->second = updatedSensor;
+
+    return true;
+}
+
 bool HashStorage::remove(int id)
 {
     return sensors.erase(id) > 0;

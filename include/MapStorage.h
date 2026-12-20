@@ -13,6 +13,7 @@ private:
 public:
     bool add(const Sensor &sensor) override;
     Sensor *find(int id) override;
+    bool modify(int id, const Sensor& updatedSensor) override;
     bool remove(int id) override;
 
     std::vector<Sensor> getAll() const override;

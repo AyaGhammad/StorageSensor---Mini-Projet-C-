@@ -1,5 +1,4 @@
 #include <iostream>
-#include <cmath>
 #include <stdexcept>
 
 #include "Sensor.h"
@@ -14,77 +13,80 @@ void verifier(bool condition, const std::string& message) {
     std::cout << "[OK] " << message << '\n';
 }
 
-void testerClear(StorageType type, const std::string& nomStrategie) {
-    std::cout << "\n====================================\n";
-    std::cout << "TEST F10 : " << nomStrategie << '\n';
-    std::cout << "====================================\n";
+void testerModification(StorageType type, const std::string& nom) {
+
+    std::cout << "\n========== " << nom << " ==========\n";
 
     StorageManager manager(type);
 
-    // 1. Ajouter cinq capteurs
-    manager.addSensor(Sensor(1, "S1", "Salle A", "Temperature", 25.0, true));
-    manager.addSensor(Sensor(2, "S2", "Salle B", "Humidity", 60.0, false));
-    manager.addSensor(Sensor(3, "S3", "Salle A", "Temperature", 22.0, true));
-    manager.addSensor(Sensor(4, "S4", "Salle C", "Pressure", 1013.0, true));
-    manager.addSensor(Sensor(5, "S5", "Salle B", "Humidity", 20.0, false));
+    // Ajouter un capteur initial
+    Sensor ancien(1, "Capteur A", "Salle A",
+                  "Temperature", 25.0, true);
 
-    verifier(manager.getAll().size() == 5,
-             "Les cinq capteurs sont presents.");
+    verifier(manager.addSensor(ancien),
+             "Ajout du capteur initial.");
 
-    verifier(manager.getStatistics().totalSensors == 5,
-             "Le nombre total avant clear est egal a 5.");
+    // Créer les nouvelles informations
+    Sensor nouveau(1, "Capteur B", "Salle B",
+                   "Humidity", 60.0, false);
 
-    // 2. Vider le stockage
-    manager.clearStorage();
+    // TEST 1 : modification normale
+    verifier(manager.modifySensor(1, nouveau),
+             "Modification d'un capteur existant.");
 
-    // 3. Vérifier que tous les capteurs ont disparu
-    verifier(manager.getAll().empty(),
-             "Le stockage est vide apres clear.");
+    Sensor* resultat = manager.findSensor(1);
 
-    verifier(manager.findSensor(1) == nullptr,
-             "L'ancien capteur 1 est introuvable.");
+    verifier(resultat != nullptr,
+             "Le capteur modifie existe toujours.");
 
-    verifier(manager.getByType("Temperature").empty(),
-             "Aucun capteur Temperature ne reste.");
+    verifier(resultat->getName() == "Capteur B",
+             "Le nom a ete modifie.");
 
-    // 4. Vérifier les statistiques
-    Statistics stats = manager.getStatistics();
+    verifier(resultat->getLocation() == "Salle B",
+             "La localisation a ete modifiee.");
 
-    verifier(stats.totalSensors == 0,
-             "Le nombre total est revenu a zero.");
+    verifier(resultat->getType() == "Humidity",
+             "Le type a ete modifie.");
 
-    verifier(stats.activeSensors == 0,
-             "Le nombre de capteurs actifs est revenu a zero.");
+    verifier(resultat->getMesure() == 60.0,
+             "La mesure a ete modifiee.");
 
-    verifier(stats.inactiveSensors == 0,
-             "Le nombre de capteurs inactifs est revenu a zero.");
+    verifier(resultat->isActive() == false,
+             "Le statut a ete modifie.");
 
-    verifier(std::abs(stats.averageMeasurement) < 0.0001,
-             "La moyenne est revenue a zero.");
+    // TEST 2 : ID inexistant
+    Sensor inconnu(99, "Inconnu", "Salle C",
+                   "Pressure", 1000.0, true);
 
-    // 5. Vérifier qu'on peut réutiliser le stockage
-    manager.addSensor(
-        Sensor(10, "Nouveau", "Salle D", "Temperature", 30.0, true)
-    );
+    verifier(!manager.modifySensor(99, inconnu),
+             "Modification d'un ID inexistant refusee.");
 
-    verifier(manager.getAll().size() == 1,
-             "On peut ajouter un nouveau capteur apres clear.");
+    // TEST 3 : tentative de changement d'ID
+    Sensor mauvaisId(2, "Mauvais ID", "Salle D",
+                     "Temperature", 30.0, true);
 
-    verifier(manager.findSensor(10) != nullptr,
-             "Le nouveau capteur est bien retrouve.");
+    verifier(!manager.modifySensor(1, mauvaisId),
+             "Tentative de changement d'ID refusee.");
 
-    std::cout << "\nTous les tests F10 sont reussis pour "
-              << nomStrategie << " !\n";
+    // TEST 4 : vérifier que le capteur n'a pas été corrompu
+    resultat = manager.findSensor(1);
+
+    verifier(resultat != nullptr &&
+             resultat->getName() == "Capteur B" &&
+             resultat->getId() == 1,
+             "Les donnees restent coherentes apres les refus.");
+
+    std::cout << "\nTous les tests sont reussis pour "
+              << nom << " !\n";
 }
 
 int main() {
-    try {
-        testerClear(StorageType::Map, "MapStorage");
-        testerClear(StorageType::Hash, "HashStorage");
 
-        std::cout << "\n====================================\n";
-        std::cout << "TOUS LES TESTS F10 SONT REUSSIS !\n";
-        std::cout << "====================================\n";
+    try {
+        testerModification(StorageType::Map, "MapStorage");
+        testerModification(StorageType::Hash, "HashStorage");
+
+        std::cout << "\nTOUS LES TESTS F03 SONT REUSSIS !\n";
     }
     catch (const std::exception& e) {
         std::cerr << "\n" << e.what() << '\n';

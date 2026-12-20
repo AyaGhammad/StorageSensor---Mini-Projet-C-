@@ -13,6 +13,27 @@ Sensor* MapStorage::find(int id){
     return nullptr;
 }
 
+bool MapStorage::modify(int id, const Sensor& updatedSensor) {
+
+    // Vérifier que l'ID reste identique
+    if (updatedSensor.getId() != id) {
+        return false;
+    }
+
+    // Chercher le capteur
+    auto it = sensors.find(id);
+
+    // Vérifier son existence
+    if (it == sensors.end()) {
+        return false;
+    }
+
+    // Remplacer l'ancien capteur
+    it->second = updatedSensor;
+
+    return true;
+}
+
 bool MapStorage::remove(int id){
     return sensors.erase(id)>0;
 }

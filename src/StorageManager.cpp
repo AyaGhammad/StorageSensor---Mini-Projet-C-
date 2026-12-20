@@ -15,6 +15,10 @@ Sensor *StorageManager::findSensor(int id)
     return storage->find(id);
 }
 
+bool StorageManager::modifySensor(int id, const Sensor& updatedSensor) {
+    return storage->modify(id, updatedSensor);
+}
+
 bool StorageManager::removeSensor(int id)
 {
     return storage->remove(id);

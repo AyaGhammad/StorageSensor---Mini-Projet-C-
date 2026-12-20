@@ -18,6 +18,7 @@ public:
 
     bool addSensor(const Sensor &sensor);
     Sensor *findSensor(int id);
+    bool modifySensor(int id, const Sensor& updatedSensor);
     bool removeSensor(int id);
 
     std::vector<Sensor> getAll() const;
