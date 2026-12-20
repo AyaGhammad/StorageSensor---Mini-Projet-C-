@@ -11,7 +11,9 @@ public:
     virtual Sensor* find(int id)=0;
     virtual bool remove(int id)=0;
     virtual std::vector<Sensor> getAll()const =0;
-
+    virtual std::vector<Sensor> getAllOrdered() const = 0;
+    virtual std::vector<Sensor> getByRange(int minId, int maxId) const = 0;
+    
     virtual ~IStorage()=default;
 
 };

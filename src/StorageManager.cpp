@@ -47,3 +47,13 @@ bool StorageManager::switchStorage(StorageType type)
 
     return true;
 }
+
+std::vector<Sensor> StorageManager::getAllOrdered() const
+{
+    return storage->getAllOrdered();
+}
+
+std::vector<Sensor> StorageManager::getByRange(int minId, int maxId) const
+{
+    return storage->getByRange(minId, maxId);
+}

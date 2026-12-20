@@ -1,5 +1,8 @@
 #include "HashStorage.h"
 
+#include <algorithm>
+
+
 bool HashStorage::add(const Sensor& sensor)
 {
     auto result = sensors.emplace(sensor.getId(), sensor);
@@ -28,6 +31,57 @@ std::vector<Sensor> HashStorage::getAll() const
     {
         result.push_back(pair.second);
     }
+
+    return result;
+}
+
+std::vector<Sensor> HashStorage::getAllOrdered() const
+{
+    // 1. Récupérer tous les capteurs
+    std::vector<Sensor> result = getAll();
+
+    // 2. Trier les capteurs par identifiant croissant
+    std::sort(
+        result.begin(),
+        result.end(),
+        [](const Sensor& a, const Sensor& b)
+        {
+            return a.getId() < b.getId();
+        }
+    );
+
+    return result;
+}
+
+std::vector<Sensor> HashStorage::getByRange(int minId, int maxId) const
+{
+    std::vector<Sensor> result;
+
+    if (minId > maxId)
+    {
+        return result;
+    }
+
+    // Parcourir tous les capteurs
+    for (const auto& pair : sensors)
+    {
+        int id = pair.first;
+
+        if (id >= minId && id <= maxId)
+        {
+            result.push_back(pair.second);
+        }
+    }
+
+    // Trier les résultats par identifiant croissant
+    std::sort(
+        result.begin(),
+        result.end(),
+        [](const Sensor& a, const Sensor& b)
+        {
+            return a.getId() < b.getId();
+        }
+    );
 
     return result;
 }

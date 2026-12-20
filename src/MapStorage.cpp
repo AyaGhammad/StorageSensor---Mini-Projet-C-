@@ -28,3 +28,37 @@ std::vector<Sensor> MapStorage::getAll() const
 
     return result;
 }
+std::vector<Sensor> MapStorage::getAllOrdered() const
+{
+    std::vector<Sensor> result;
+
+    for (const auto& pair : sensors)
+    {
+        result.push_back(pair.second);
+    }
+
+    return result;
+}
+
+std::vector<Sensor> MapStorage::getByRange(int minId, int maxId) const
+{
+    std::vector<Sensor> result;
+
+    // Intervalle invalide
+    if (minId > maxId)
+    {
+        return result;
+    }
+
+    // Commencer directement à la première clé >= minId
+    auto it = sensors.lower_bound(minId);
+
+    // Parcourir jusqu'à maxId inclus
+    while (it != sensors.end() && it->first <= maxId)
+    {
+        result.push_back(it->second);
+        ++it;
+    }
+
+    return result;
+}

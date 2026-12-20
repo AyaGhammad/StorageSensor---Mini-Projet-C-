@@ -7,7 +7,6 @@
 #include "IStorage.h"
 #include "StorageFactory.h"
 
-
 class StorageManager
 {
 private:
@@ -16,13 +15,16 @@ private:
 public:
     StorageManager(StorageType type);
 
-    bool addSensor(const Sensor& sensor);
-    Sensor* findSensor(int id);
+    bool addSensor(const Sensor &sensor);
+    Sensor *findSensor(int id);
     bool removeSensor(int id);
 
     std::vector<Sensor> getAll() const;
-
     bool switchStorage(StorageType type);
+
+    std::vector<Sensor> getAllOrdered() const;
+
+    std::vector<Sensor> getByRange(int minId, int maxId) const;
 };
 
 #endif
