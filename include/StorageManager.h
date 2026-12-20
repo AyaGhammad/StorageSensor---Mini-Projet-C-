@@ -32,6 +32,8 @@ public:
     std::vector<Sensor> getByStatus(bool active) const;
 
     std::vector<Sensor> getByLocation(const std::string &location) const;
+
+    Statistics getStatistics() const;
 };
 
 #endif

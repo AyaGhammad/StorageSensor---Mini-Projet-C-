@@ -75,3 +75,8 @@ std::vector<Sensor> StorageManager::getByLocation(
 {
     return storage->getByLocation(location);
 }
+
+Statistics StorageManager::getStatistics() const
+{
+    return storage->getStatistics();
+}

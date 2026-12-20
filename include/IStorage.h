@@ -4,7 +4,7 @@
 #include <vector>
 #include <string>
 #include "Sensor.h"
-
+#include "Statistics.h"
 class IStorage
 {
 public:
@@ -22,6 +22,8 @@ public:
     virtual std::vector<Sensor> getByLocation(
         const std::string &location) const = 0;
     
+    virtual Statistics getStatistics() const = 0;
+
     virtual ~IStorage() = default;
 };
 

@@ -133,3 +133,36 @@ std::vector<Sensor> HashStorage::getByLocation(
 
     return result;
 }
+
+Statistics HashStorage::getStatistics() const
+{
+    Statistics stats;
+
+    stats.totalSensors = sensors.size();
+
+    double sum = 0.0;
+
+    for (const auto& pair : sensors)
+    {
+        const Sensor& sensor = pair.second;
+
+        if (sensor.isActive())
+        {
+            stats.activeSensors++;
+        }
+        else
+        {
+            stats.inactiveSensors++;
+        }
+
+        sum += sensor.getMesure();
+    }
+
+    if (!sensors.empty())
+    {
+        stats.averageMeasurement =
+            sum / stats.totalSensors;
+    }
+
+    return stats;
+}

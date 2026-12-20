@@ -30,6 +30,7 @@ public:
     std::vector<Sensor> getByLocation(
         const std::string &location) const override;
     
+    Statistics getStatistics() const override;
 };
 
 #endif
