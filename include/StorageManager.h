@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "IStorage.h"
 #include "StorageFactory.h"
@@ -25,6 +26,12 @@ public:
     std::vector<Sensor> getAllOrdered() const;
 
     std::vector<Sensor> getByRange(int minId, int maxId) const;
+
+    std::vector<Sensor> getByType(const std::string &type) const;
+
+    std::vector<Sensor> getByStatus(bool active) const;
+
+    std::vector<Sensor> getByLocation(const std::string &location) const;
 };
 
 #endif

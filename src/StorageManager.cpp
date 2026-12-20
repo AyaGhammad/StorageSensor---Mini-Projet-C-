@@ -5,12 +5,12 @@ StorageManager::StorageManager(StorageType type)
 {
 }
 
-bool StorageManager::addSensor(const Sensor& sensor)
+bool StorageManager::addSensor(const Sensor &sensor)
 {
     return storage->add(sensor);
 }
 
-Sensor* StorageManager::findSensor(int id)
+Sensor *StorageManager::findSensor(int id)
 {
     return storage->find(id);
 }
@@ -34,7 +34,7 @@ bool StorageManager::switchStorage(StorageType type)
     auto newStorage = StorageFactory::create(type);
 
     // 3. Copier tous les capteurs
-    for (const auto& sensor : sensors)
+    for (const auto &sensor : sensors)
     {
         if (!newStorage->add(sensor))
         {
@@ -56,4 +56,22 @@ std::vector<Sensor> StorageManager::getAllOrdered() const
 std::vector<Sensor> StorageManager::getByRange(int minId, int maxId) const
 {
     return storage->getByRange(minId, maxId);
+}
+
+std::vector<Sensor> StorageManager::getByType(
+    const std::string &type) const
+{
+    return storage->getByType(type);
+}
+
+std::vector<Sensor> StorageManager::getByStatus(
+    bool active) const
+{
+    return storage->getByStatus(active);
+}
+
+std::vector<Sensor> StorageManager::getByLocation(
+    const std::string &location) const
+{
+    return storage->getByLocation(location);
 }

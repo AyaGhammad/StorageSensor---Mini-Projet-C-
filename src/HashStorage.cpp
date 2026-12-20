@@ -85,3 +85,51 @@ std::vector<Sensor> HashStorage::getByRange(int minId, int maxId) const
 
     return result;
 }
+
+std::vector<Sensor> HashStorage::getByType(
+    const std::string& type) const
+{
+    std::vector<Sensor> result;
+
+    for (const auto& pair : sensors)
+    {
+        if (pair.second.getType() == type)
+        {
+            result.push_back(pair.second);
+        }
+    }
+
+    return result;
+}
+
+std::vector<Sensor> HashStorage::getByStatus(
+    bool active) const
+{
+    std::vector<Sensor> result;
+
+    for (const auto& pair : sensors)
+    {
+        if (pair.second.isActive() == active)
+        {
+            result.push_back(pair.second);
+        }
+    }
+
+    return result;
+}
+
+std::vector<Sensor> HashStorage::getByLocation(
+    const std::string& location) const
+{
+    std::vector<Sensor> result;
+
+    for (const auto& pair : sensors)
+    {
+        if (pair.second.getLocation() == location)
+        {
+            result.push_back(pair.second);
+        }
+    }
+
+    return result;
+}

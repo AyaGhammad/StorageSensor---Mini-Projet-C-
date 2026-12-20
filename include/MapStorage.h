@@ -5,23 +5,30 @@
 #include <map>
 #include <vector>
 
-class MapStorage : public IStorage{
-private: 
-    std::map<int,Sensor> sensors;
+class MapStorage : public IStorage
+{
+private:
+    std::map<int, Sensor> sensors;
 
 public:
-    bool add(const Sensor& sensor)override;
-    Sensor* find(int id)override;
-    bool remove(int id)override;
+    bool add(const Sensor &sensor) override;
+    Sensor *find(int id) override;
+    bool remove(int id) override;
 
-    std::vector<Sensor> getAll()const override;
+    std::vector<Sensor> getAll() const override;
 
     std::vector<Sensor> getAllOrdered() const override;
 
     std::vector<Sensor> getByRange(int minId, int maxId) const override;
 
+    std::vector<Sensor> getByType(
+        const std::string &type) const override;
+
+    std::vector<Sensor> getByStatus(
+        bool active) const override;
+
+    std::vector<Sensor> getByLocation(
+        const std::string &location) const override;
 };
-
-
 
 #endif

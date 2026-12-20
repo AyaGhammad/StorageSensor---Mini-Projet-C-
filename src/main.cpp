@@ -2,123 +2,195 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <algorithm>
 
 #include "Sensor.h"
 #include "StorageManager.h"
 
-// Afficher les capteurs trouves
-void displaySensors(const std::vector<Sensor>& sensors)
+// Extraire les IDs des capteurs
+std::vector<int> getIDs(const std::vector<Sensor>& sensors)
 {
-    if (sensors.empty())
-    {
-        std::cout << "Aucun capteur trouve.\n";
-        return;
-    }
+    std::vector<int> ids;
 
     for (const auto& sensor : sensors)
     {
-        std::cout << "ID : " << sensor.getId()
-                  << " | Nom : " << sensor.getName()
-                  << '\n';
+        ids.push_back(sensor.getId());
     }
+
+    // Trier les IDs pour comparer les résultats
+    // indépendamment de l'ordre du conteneur.
+    std::sort(ids.begin(), ids.end());
+
+    return ids;
 }
 
-// Verifier que les identifiants correspondent au resultat attendu
+// Comparer le résultat obtenu avec le résultat attendu
 bool verifyResult(
-    const std::vector<Sensor>& sensors,
-    const std::vector<int>& expectedIDs)
+    const std::vector<Sensor>& result,
+    std::vector<int> expectedIDs)
 {
-    if (sensors.size() != expectedIDs.size())
-        return false;
+    std::vector<int> actualIDs = getIDs(result);
 
-    for (std::size_t i = 0; i < expectedIDs.size(); ++i)
-    {
-        if (sensors[i].getId() != expectedIDs[i])
-            return false;
-    }
+    std::sort(expectedIDs.begin(), expectedIDs.end());
 
-    return true;
+    return actualIDs == expectedIDs;
 }
 
-// Tester un intervalle
-bool testRange(
-    StorageManager& manager,
-    int minId,
-    int maxId,
-    const std::vector<int>& expectedIDs)
+// Exécuter un test et afficher son résultat
+bool runTest(
+    const std::string& testName,
+    const std::vector<Sensor>& result,
+    std::vector<int> expectedIDs)
 {
-    std::cout << "\nIntervalle [" << minId
-              << ", " << maxId << "]\n";
-
-    std::vector<Sensor> result =
-        manager.getByRange(minId, maxId);
-
-    displaySensors(result);
-
     bool success = verifyResult(result, expectedIDs);
 
-    std::cout << "Resultat : "
+    std::cout << testName << " : "
               << (success ? "PASS" : "FAIL")
-              << '\n';
+              << "\n";
+
+    if (!success)
+    {
+        std::cout << "  IDs obtenus : ";
+
+        for (int id : getIDs(result))
+            std::cout << id << " ";
+
+        std::cout << "\n  IDs attendus : ";
+
+        for (int id : expectedIDs)
+            std::cout << id << " ";
+
+        std::cout << '\n';
+    }
 
     return success;
 }
 
-// Tester une strategie
+// Tester une stratégie de stockage
 bool testStorage(StorageType type, const std::string& name)
 {
     std::cout << "\n====================================\n";
     std::cout << "TEST : " << name << '\n';
     std::cout << "====================================\n";
 
+    int passed = 0;
+    int total = 10;
+
     StorageManager manager(type);
 
-    // Creer les capteurs
-    Sensor s1(5, "Temperature", "Lab", "Thermique", 25.0, true);
-    Sensor s2(10, "Humidity", "Salle 2", "Humidite", 60.0, true);
-    Sensor s3(15, "Pressure", "Salle 3", "Pression", 1013.0, false);
-    Sensor s4(20, "Light", "Salle 4", "Luminosite", 500.0, true);
-    Sensor s5(25, "Motion", "Salle 5", "Mouvement", 1.0, true);
-    Sensor s6(30, "Gas", "Salle 6", "Gaz", 12.5, false);
+    // Création des capteurs
+    Sensor s1(1, "Capteur 1", "Salle 1",
+              "Temperature", 25.0, true);
 
-    // Inserer les capteurs dans le desordre
-    manager.addSensor(s4);
+    Sensor s2(2, "Capteur 2", "Salle 2",
+              "Humidity", 60.0, true);
+
+    Sensor s3(3, "Capteur 3", "Salle 2",
+              "Temperature", 22.0, false);
+
+    Sensor s4(4, "Capteur 4", "Salle 1",
+              "Pressure", 1013.0, true);
+
+    Sensor s5(5, "Capteur 5", "Salle 3",
+              "Temperature", 20.0, false);
+
+    // Insertion des capteurs
     manager.addSensor(s1);
-    manager.addSensor(s6);
     manager.addSensor(s2);
-    manager.addSensor(s5);
     manager.addSensor(s3);
+    manager.addSensor(s4);
+    manager.addSensor(s5);
 
-    std::cout << "\n--- CAPTEURS ENREGISTRES ---\n";
-    displaySensors(manager.getAllOrdered());
+    std::cout << "\n--- FILTRAGE PAR TYPE ---\n";
 
-    int passed = 0;
-    int total = 5;
-
-    std::cout << "\n--- TESTS DE RECHERCHE PAR INTERVALLE ---\n";
-
-    // T1 : intervalle normal
-    if (testRange(manager, 10, 25, {10, 15, 20, 25}))
+    // T1 : type existant
+    if (runTest(
+        "T1 - Temperature",
+        manager.getByType("Temperature"),
+        {1, 3, 5}))
         ++passed;
 
-    // T2 : intervalle avec bornes identiques
-    if (testRange(manager, 15, 15, {15}))
+    // T2 : type inexistant
+    if (runTest(
+        "T2 - Type inconnu",
+        manager.getByType("Unknown"),
+        {}))
         ++passed;
 
-    // T3 : intervalle sans resultat
-    if (testRange(manager, 1, 4, {}))
+    // T3 : respect de la casse
+    if (runTest(
+        "T3 - Temperature en minuscules",
+        manager.getByType("temperature"),
+        {}))
         ++passed;
 
-    // T4 : bornes inversees
-    if (testRange(manager, 25, 10, {}))
+    std::cout << "\n--- FILTRAGE PAR ETAT ---\n";
+
+    // T4 : capteurs actifs
+    if (runTest(
+        "T4 - Capteurs actifs",
+        manager.getByStatus(true),
+        {1, 2, 4}))
         ++passed;
 
-    // T5 : intervalle contenant tous les capteurs
-    if (testRange(manager, 5, 30, {5, 10, 15, 20, 25, 30}))
+    // T5 : capteurs inactifs
+    if (runTest(
+        "T5 - Capteurs inactifs",
+        manager.getByStatus(false),
+        {3, 5}))
         ++passed;
 
-    // Resultat final
+    std::cout << "\n--- FILTRAGE PAR LOCALISATION ---\n";
+
+    // T6 : localisation existante
+    if (runTest(
+        "T6 - Salle 2",
+        manager.getByLocation("Salle 2"),
+        {2, 3}))
+        ++passed;
+
+    // T7 : localisation inexistante
+    if (runTest(
+        "T7 - Salle inconnue",
+        manager.getByLocation("Salle inconnue"),
+        {}))
+        ++passed;
+
+    // T8 : localisation avec une casse différente
+    if (runTest(
+        "T8 - salle 2 en minuscules",
+        manager.getByLocation("salle 2"),
+        {}))
+        ++passed;
+
+    std::cout << "\n--- STOCKAGE VIDE ---\n";
+
+    StorageManager emptyManager(type);
+
+    // T9 : filtrage par type sur stockage vide
+    if (runTest(
+        "T9 - Type sur stockage vide",
+        emptyManager.getByType("Temperature"),
+        {}))
+        ++passed;
+
+    // T10 : filtrage par etat et localisation sur stockage vide
+    bool emptyStatus = runTest(
+        "T10a - Etat sur stockage vide",
+        emptyManager.getByStatus(true),
+        {});
+
+    bool emptyLocation = runTest(
+        "T10b - Localisation sur stockage vide",
+        emptyManager.getByLocation("Salle 1"),
+        {});
+
+    // Ces deux vérifications comptent comme un seul groupe
+    if (emptyStatus && emptyLocation)
+        ++passed;
+
     std::cout << "\n--- BILAN ---\n";
+
     std::cout << "Tests reussis : "
               << passed << "/" << total << '\n';
 
@@ -148,9 +220,11 @@ int main()
               << (hashResult ? "PASS" : "FAIL") << '\n';
 
     if (mapResult && hashResult)
+    {
         std::cout << "\nTOUS LES TESTS SONT REUSSIS !\n";
-    else
-        std::cout << "\nCERTAINS TESTS ONT ECHOUE.\n";
+        return 0;
+    }
 
-    return (mapResult && hashResult) ? 0 : 1;
+    std::cout << "\nCERTAINS TESTS ONT ECHOUE.\n";
+    return 1;
 }
