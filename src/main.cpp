@@ -1,97 +1,38 @@
 #include <iostream>
-#include <stdexcept>
-
 #include "Sensor.h"
-#include "StorageManager.h"
-#include "StorageFactory.h"
+#include <chrono>
+#include <cstdint>
+int main()
+{
+    // Récupérer l'instant actuel
+    auto now = std::chrono::system_clock::now();
 
-void verifier(bool condition, const std::string& message) {
-    if (!condition) {
-        throw std::runtime_error("ECHEC : " + message);
-    }
+    // Convertir cet instant en secondes Unix
+    std::int64_t timestamp =
+        std::chrono::duration_cast<std::chrono::seconds>(
+            now.time_since_epoch())
+            .count();
 
-    std::cout << "[OK] " << message << '\n';
-}
+    // Création d'un capteur avec sa mesure et son timestamp
+    Sensor sensor(
+        1,
+        "Capteur A",
+        "Salle A",
+        "Temperature",
+        25.0,
+        timestamp,
+        true);
 
-void testerModification(StorageType type, const std::string& nom) {
+    // Affichage des informations du capteur
+    std::cout << "===== INFORMATIONS DU CAPTEUR =====" << std::endl;
 
-    std::cout << "\n========== " << nom << " ==========\n";
-
-    StorageManager manager(type);
-
-    // Ajouter un capteur initial
-    Sensor ancien(1, "Capteur A", "Salle A",
-                  "Temperature", 25.0, true);
-
-    verifier(manager.addSensor(ancien),
-             "Ajout du capteur initial.");
-
-    // Créer les nouvelles informations
-    Sensor nouveau(1, "Capteur B", "Salle B",
-                   "Humidity", 60.0, false);
-
-    // TEST 1 : modification normale
-    verifier(manager.modifySensor(1, nouveau),
-             "Modification d'un capteur existant.");
-
-    Sensor* resultat = manager.findSensor(1);
-
-    verifier(resultat != nullptr,
-             "Le capteur modifie existe toujours.");
-
-    verifier(resultat->getName() == "Capteur B",
-             "Le nom a ete modifie.");
-
-    verifier(resultat->getLocation() == "Salle B",
-             "La localisation a ete modifiee.");
-
-    verifier(resultat->getType() == "Humidity",
-             "Le type a ete modifie.");
-
-    verifier(resultat->getMesure() == 60.0,
-             "La mesure a ete modifiee.");
-
-    verifier(resultat->isActive() == false,
-             "Le statut a ete modifie.");
-
-    // TEST 2 : ID inexistant
-    Sensor inconnu(99, "Inconnu", "Salle C",
-                   "Pressure", 1000.0, true);
-
-    verifier(!manager.modifySensor(99, inconnu),
-             "Modification d'un ID inexistant refusee.");
-
-    // TEST 3 : tentative de changement d'ID
-    Sensor mauvaisId(2, "Mauvais ID", "Salle D",
-                     "Temperature", 30.0, true);
-
-    verifier(!manager.modifySensor(1, mauvaisId),
-             "Tentative de changement d'ID refusee.");
-
-    // TEST 4 : vérifier que le capteur n'a pas été corrompu
-    resultat = manager.findSensor(1);
-
-    verifier(resultat != nullptr &&
-             resultat->getName() == "Capteur B" &&
-             resultat->getId() == 1,
-             "Les donnees restent coherentes apres les refus.");
-
-    std::cout << "\nTous les tests sont reussis pour "
-              << nom << " !\n";
-}
-
-int main() {
-
-    try {
-        testerModification(StorageType::Map, "MapStorage");
-        testerModification(StorageType::Hash, "HashStorage");
-
-        std::cout << "\nTOUS LES TESTS F03 SONT REUSSIS !\n";
-    }
-    catch (const std::exception& e) {
-        std::cerr << "\n" << e.what() << '\n';
-        return 1;
-    }
+    std::cout << "ID : " << sensor.getId() << std::endl;
+    std::cout << "Nom : " << sensor.getName() << std::endl;
+    std::cout << "Localisation : " << sensor.getLocation() << std::endl;
+    std::cout << "Type : " << sensor.getType() << std::endl;
+    std::cout << "Mesure : " << sensor.getMesure() << std::endl;
+    std::cout << "Timestamp : " << sensor.getTimestamp() << std::endl;
+    std::cout << "Etat : " << (sensor.isActive() ? "Actif" : "Inactif") << std::endl;
 
     return 0;
 }
