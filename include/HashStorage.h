@@ -4,6 +4,7 @@
 #include "IStorage.h"
 #include <unordered_map>
 #include <vector>
+#include <cstddef>
 
 class HashStorage : public IStorage
 {
@@ -34,6 +35,8 @@ public:
     Statistics getStatistics() const override;
 
     void clear() override;
+
+    void reserve(std::size_t count);
 };
 
 #endif

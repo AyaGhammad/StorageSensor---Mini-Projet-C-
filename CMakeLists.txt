@@ -13,6 +13,7 @@ add_executable(sensor_storage
     src/HashStorage.cpp
     src/StorageFactory.cpp
     src/StorageManager.cpp
+    src/Benchmark.cpp
 )
 
 target_include_directories(sensor_storage PRIVATE include)

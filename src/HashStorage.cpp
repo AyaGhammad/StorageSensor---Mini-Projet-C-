@@ -2,14 +2,13 @@
 
 #include <algorithm>
 
-
-bool HashStorage::add(const Sensor& sensor)
+bool HashStorage::add(const Sensor &sensor)
 {
     auto result = sensors.emplace(sensor.getId(), sensor);
     return result.second;
 }
 
-Sensor* HashStorage::find(int id)
+Sensor *HashStorage::find(int id)
 {
     auto it = sensors.find(id);
     if (it == sensors.end())
@@ -19,15 +18,18 @@ Sensor* HashStorage::find(int id)
     return &(it->second);
 }
 
-bool HashStorage::modify(int id, const Sensor& updatedSensor) {
+bool HashStorage::modify(int id, const Sensor &updatedSensor)
+{
 
-    if (updatedSensor.getId() != id) {
+    if (updatedSensor.getId() != id)
+    {
         return false;
     }
 
     auto it = sensors.find(id);
 
-    if (it == sensors.end()) {
+    if (it == sensors.end())
+    {
         return false;
     }
 
@@ -44,7 +46,7 @@ std::vector<Sensor> HashStorage::getAll() const
 {
     std::vector<Sensor> result;
 
-    for (const auto& pair : sensors)
+    for (const auto &pair : sensors)
     {
         result.push_back(pair.second);
     }
@@ -61,11 +63,10 @@ std::vector<Sensor> HashStorage::getAllOrdered() const
     std::sort(
         result.begin(),
         result.end(),
-        [](const Sensor& a, const Sensor& b)
+        [](const Sensor &a, const Sensor &b)
         {
             return a.getId() < b.getId();
-        }
-    );
+        });
 
     return result;
 }
@@ -80,7 +81,7 @@ std::vector<Sensor> HashStorage::getByRange(int minId, int maxId) const
     }
 
     // Parcourir tous les capteurs
-    for (const auto& pair : sensors)
+    for (const auto &pair : sensors)
     {
         int id = pair.first;
 
@@ -94,21 +95,20 @@ std::vector<Sensor> HashStorage::getByRange(int minId, int maxId) const
     std::sort(
         result.begin(),
         result.end(),
-        [](const Sensor& a, const Sensor& b)
+        [](const Sensor &a, const Sensor &b)
         {
             return a.getId() < b.getId();
-        }
-    );
+        });
 
     return result;
 }
 
 std::vector<Sensor> HashStorage::getByType(
-    const std::string& type) const
+    const std::string &type) const
 {
     std::vector<Sensor> result;
 
-    for (const auto& pair : sensors)
+    for (const auto &pair : sensors)
     {
         if (pair.second.getType() == type)
         {
@@ -124,7 +124,7 @@ std::vector<Sensor> HashStorage::getByStatus(
 {
     std::vector<Sensor> result;
 
-    for (const auto& pair : sensors)
+    for (const auto &pair : sensors)
     {
         if (pair.second.isActive() == active)
         {
@@ -136,11 +136,11 @@ std::vector<Sensor> HashStorage::getByStatus(
 }
 
 std::vector<Sensor> HashStorage::getByLocation(
-    const std::string& location) const
+    const std::string &location) const
 {
     std::vector<Sensor> result;
 
-    for (const auto& pair : sensors)
+    for (const auto &pair : sensors)
     {
         if (pair.second.getLocation() == location)
         {
@@ -159,9 +159,9 @@ Statistics HashStorage::getStatistics() const
 
     double sum = 0.0;
 
-    for (const auto& pair : sensors)
+    for (const auto &pair : sensors)
     {
-        const Sensor& sensor = pair.second;
+        const Sensor &sensor = pair.second;
 
         if (sensor.isActive())
         {
@@ -187,4 +187,9 @@ Statistics HashStorage::getStatistics() const
 void HashStorage::clear()
 {
     sensors.clear();
+}
+
+void HashStorage::reserve(std::size_t count)
+{
+    sensors.reserve(count);
 }
