@@ -32,3 +32,16 @@ add_executable(test_decorator
 target_include_directories(test_decorator PRIVATE include)
 
 add_test(NAME DecoratorTest COMMAND test_decorator)
+
+add_executable(test_storage
+    tests/test_storage.cpp
+    src/Sensor.cpp
+    src/MapStorage.cpp
+    src/HashStorage.cpp
+    src/StorageFactory.cpp
+    src/StorageManager.cpp
+)
+
+target_include_directories(test_storage PRIVATE include)
+
+add_test(NAME StorageTests COMMAND test_storage)
