@@ -1,6 +1,9 @@
 #include "Benchmark.h"
 #include "HashStorage.h"
+#include "StorageDecorator.h"
 
+#include <memory>
+#include <utility>
 #include <chrono>
 #include <iostream>
 #include <iomanip>
@@ -557,6 +560,140 @@ void Benchmark::runRangeSearchBenchmark()
                   << std::setw(15) << size
                   << std::setw(20) << mapTime
                   << std::setw(20) << hashTime
+                  << '\n';
+    }
+}
+double Benchmark::benchmarkDecoratorOverhead(
+    StorageType type,
+    const std::vector<Sensor>& sensors,
+    const std::vector<int>& searchIds,
+    bool useDecorator)
+{
+    double totalDuration = 0.0;
+
+    for (int repetition = 0;
+         repetition < REPETITIONS;
+         repetition++)
+    {
+        // 1. Créer le stockage
+        auto storage = StorageFactory::create(type);
+
+        // 2. Insérer les capteurs avant le chronométrage
+        for (const Sensor& sensor : sensors)
+        {
+            storage->add(sensor);
+        }
+
+        // 3. Ajouter le Decorator si demandé
+        if (useDecorator)
+        {
+            storage = std::make_unique<StorageDecorator>(
+                std::move(storage)
+            );
+        }
+
+        // 4. Effectuer les recherches
+        std::size_t foundCount = 0;
+
+        auto debut = std::chrono::steady_clock::now();
+
+        for (int id : searchIds)
+        {
+            if (storage->find(id) != nullptr)
+            {
+                foundCount++;
+            }
+        }
+
+        auto fin = std::chrono::steady_clock::now();
+
+        // 5. Vérifier les résultats après le chronométrage
+        if (foundCount != searchIds.size())
+        {
+            throw std::runtime_error(
+                "Erreur : certaines recherches ont echoue dans B06 !"
+            );
+        }
+
+        // 6. Calculer la durée
+        auto duree =
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                fin - debut
+            ).count();
+
+        totalDuration += duree;
+    }
+
+    return totalDuration / REPETITIONS;
+}
+
+void Benchmark::runDecoratorBenchmark()
+{
+    const std::vector<std::size_t> sizes = {
+        1000, 10000, 100000, 1000000
+    };
+
+    const std::size_t SEARCH_COUNT = 10000;
+
+    std::cout << "\n===== BENCHMARK DECORATOR (B06) =====\n";
+
+    std::cout << std::left
+              << std::setw(15) << "Taille"
+              << std::setw(20) << "Map direct (us)"
+              << std::setw(20) << "Map decor (us)"
+              << std::setw(20) << "Hash direct (us)"
+              << std::setw(20) << "Hash decor (us)"
+              << '\n';
+
+    for (std::size_t size : sizes)
+    {
+        // Préparer les données
+        auto sensors = generateSensors(size);
+
+        auto searchIds = generateSearchIds(
+            SEARCH_COUNT,
+            size
+        );
+
+        // Map sans Decorator
+        double mapDirect = benchmarkDecoratorOverhead(
+            StorageType::Map,
+            sensors,
+            searchIds,
+            false
+        );
+
+        // Map avec Decorator
+        double mapDecorated = benchmarkDecoratorOverhead(
+            StorageType::Map,
+            sensors,
+            searchIds,
+            true
+        );
+
+        // Hash sans Decorator
+        double hashDirect = benchmarkDecoratorOverhead(
+            StorageType::Hash,
+            sensors,
+            searchIds,
+            false
+        );
+
+        // Hash avec Decorator
+        double hashDecorated = benchmarkDecoratorOverhead(
+            StorageType::Hash,
+            sensors,
+            searchIds,
+            true
+        );
+
+        // Afficher les résultats
+        std::cout << std::left
+                  << std::setw(15) << size
+                  << std::setw(20) << mapDirect
+                  << std::setw(20) << mapDecorated
+                  << std::setw(20) << hashDirect
+                  << std::setw(20) << hashDecorated
                   << '\n';
     }
 }

@@ -9,6 +9,7 @@ int main()
     benchmark.runDeletionBenchmark();
     benchmark.runTraversalBenchmark();
     benchmark.runRangeSearchBenchmark();
-    
+    benchmark.runDecoratorBenchmark();
+
     return 0;
 }

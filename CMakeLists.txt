@@ -13,7 +13,22 @@ add_executable(sensor_storage
     src/HashStorage.cpp
     src/StorageFactory.cpp
     src/StorageManager.cpp
+    src/StorageDecorator.cpp
     src/Benchmark.cpp
 )
 
 target_include_directories(sensor_storage PRIVATE include)
+
+
+enable_testing()
+
+add_executable(test_decorator
+    tests/test_decorator.cpp
+    src/Sensor.cpp
+    src/MapStorage.cpp
+    src/StorageDecorator.cpp
+)
+
+target_include_directories(test_decorator PRIVATE include)
+
+add_test(NAME DecoratorTest COMMAND test_decorator)

@@ -46,6 +46,12 @@ private:
     int minId,
     int maxId
 );
+double benchmarkDecoratorOverhead(
+    StorageType type,
+    const std::vector<Sensor>& sensors,
+    const std::vector<int>& searchIds,
+    bool useDecorator
+);
 
 public:
     void runInsertionBenchmark();
@@ -53,6 +59,7 @@ public:
     void runDeletionBenchmark();
     void runTraversalBenchmark();
     void runRangeSearchBenchmark();
+    void runDecoratorBenchmark();
 };
 
 #endif
